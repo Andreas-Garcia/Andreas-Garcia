@@ -3,26 +3,26 @@
   <rect width="495" height="195" fill="#0d1117" rx="8" />
   <rect x="10" y="10" width="475" height="175" fill="#161b22" rx="6" />
   <text x="247" y="35" text-anchor="middle" font-family="Segoe UI, -apple-system, BlinkMacSystemFont, sans-serif" font-size="18" font-weight="700" fill="#ff6e96">Most Used Languages</text>
-  <rect x="20" y="60" width="228.73619004526793" height="10" fill="#3776ab" rx="2" />
-  <rect x="248.73619004526793" y="60" width="140.57115718198108" height="10" fill="#3178c6" rx="2" />
-  <rect x="389.307347227249" y="60" width="26.101296074289536" height="10" fill="#89e051" rx="2" />
-  <rect x="415.4086433015385" y="60" width="20.597505893781708" height="10" fill="#ed8b00" rx="2" />
-  <rect x="436.00614919532023" y="60" width="12.472748025642263" height="10" fill="#f7df1e" rx="2" />
-  <rect x="448.4788972209625" y="60" width="7.734835229128611" height="10" fill="#e34c26" rx="2" />
-  <rect x="456.21373245009113" y="60" width="7.584330778184304" height="10" fill="#1572b6" rx="2" />
-  <rect x="463.79806322827545" y="60" width="4.304263893072498" height="10" fill="#3776ab" rx="2" />
-  <rect x="468.10232712134797" y="60" width="4.06548989359441" height="10" fill="#89e051" rx="2" />
-  <rect x="472.1678170149424" y="60" width="1.1103297358108528" height="10" fill="#012456" rx="2" />
+  <rect x="20" y="60" width="228.6609347202305" height="10" fill="#3776ab" rx="2" />
+  <rect x="248.6609347202305" y="60" width="140.36218381793765" height="10" fill="#3178c6" rx="2" />
+  <rect x="389.02311853816815" y="60" width="26.080754006318465" height="10" fill="#89e051" rx="2" />
+  <rect x="415.1038725444866" y="60" width="20.58129538205462" height="10" fill="#ed8b00" rx="2" />
+  <rect x="435.6851679265412" y="60" width="12.814601755865421" height="10" fill="#f7df1e" rx="2" />
+  <rect x="448.4997696824066" y="60" width="7.728747810688946" height="10" fill="#e34c26" rx="2" />
+  <rect x="456.2285174930956" y="60" width="7.578361808753931" height="10" fill="#1572b6" rx="2" />
+  <rect x="463.8068793018495" y="60" width="4.3008763800078125" height="10" fill="#3776ab" rx="2" />
+  <rect x="468.1077556818573" y="60" width="4.0622902988504475" height="10" fill="#89e051" rx="2" />
+  <rect x="472.17004598070776" y="60" width="1.1094558915067843" height="10" fill="#012456" rx="2" />
   <circle cx="26.0" cy="96" r="5" fill="#3776ab" />
-  <text x="38.0" y="100" font-family="Segoe UI, -apple-system, BlinkMacSystemFont, sans-serif" font-size="12" fill="#c9d1d9">Python 50.27%</text>
+  <text x="38.0" y="100" font-family="Segoe UI, -apple-system, BlinkMacSystemFont, sans-serif" font-size="12" fill="#c9d1d9">Python 50.26%</text>
   <circle cx="177.66666666666666" cy="96" r="5" fill="#3178c6" />
-  <text x="189.66666666666666" y="100" font-family="Segoe UI, -apple-system, BlinkMacSystemFont, sans-serif" font-size="12" fill="#c9d1d9">TypeScript 30.89%</text>
+  <text x="189.66666666666666" y="100" font-family="Segoe UI, -apple-system, BlinkMacSystemFont, sans-serif" font-size="12" fill="#c9d1d9">TypeScript 30.85%</text>
   <circle cx="329.3333333333333" cy="96" r="5" fill="#89e051" />
-  <text x="341.3333333333333" y="100" font-family="Segoe UI, -apple-system, BlinkMacSystemFont, sans-serif" font-size="12" fill="#c9d1d9">Shell 5.74%</text>
+  <text x="341.3333333333333" y="100" font-family="Segoe UI, -apple-system, BlinkMacSystemFont, sans-serif" font-size="12" fill="#c9d1d9">Shell 5.73%</text>
   <circle cx="26.0" cy="121" r="5" fill="#ed8b00" />
-  <text x="38.0" y="125" font-family="Segoe UI, -apple-system, BlinkMacSystemFont, sans-serif" font-size="12" fill="#c9d1d9">Java 4.53%</text>
+  <text x="38.0" y="125" font-family="Segoe UI, -apple-system, BlinkMacSystemFont, sans-serif" font-size="12" fill="#c9d1d9">Java 4.52%</text>
   <circle cx="177.66666666666666" cy="121" r="5" fill="#f7df1e" />
-  <text x="189.66666666666666" y="125" font-family="Segoe UI, -apple-system, BlinkMacSystemFont, sans-serif" font-size="12" fill="#c9d1d9">JavaScript 2.74%</text>
+  <text x="189.66666666666666" y="125" font-family="Segoe UI, -apple-system, BlinkMacSystemFont, sans-serif" font-size="12" fill="#c9d1d9">JavaScript 2.82%</text>
   <circle cx="329.3333333333333" cy="121" r="5" fill="#e34c26" />
   <text x="341.3333333333333" y="125" font-family="Segoe UI, -apple-system, BlinkMacSystemFont, sans-serif" font-size="12" fill="#c9d1d9">HTML 1.70%</text>
   <circle cx="26.0" cy="146" r="5" fill="#1572b6" />
