@@ -10,7 +10,7 @@ export COREPACK_HOME="$fixture/corepack cache"
 export TEST_STORE="$fixture/pnpm store/v11"
 unset XDG_CACHE_HOME LOCALAPPDATA
 
-for tool in du awk find rm; do
+for tool in du awk find id rm; do
     ln -s "$(command -v "$tool")" "$fixture/bin/$tool"
 done
 cat > "$fixture/bin/pip3" <<'MOCK'
