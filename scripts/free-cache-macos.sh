@@ -263,6 +263,7 @@ fi
 # Only gitignored dirs are removed; reinstall/rebuild if the repo is picked up again.
 # Submodules also have a .git file, so only gitdirs pointing into .git/worktrees count.
 # A clone's own scan skips client worktree dirs (.claude, .codex): each worktree is judged on its own activity.
+# Directories belonging to another repository (nested clones, above or below the dir) are skipped.
 if [ -d "$CODE_ROOT" ]; then
     echo -e "${YELLOW}Clearing: deps/build output in repos and worktrees untouched for ${STALE_DAYS}+ days${NC}"
     WT_PRUNE=(-path '*/.claude/worktrees' -o -path '*/.codex/worktrees')
@@ -272,11 +273,16 @@ if [ -d "$CODE_ROOT" ]; then
             grep -q '/worktrees/' "$gitpath" 2>/dev/null || continue
         fi
         wt=$(dirname "$gitpath")
+        wt_top=$(git -C "$wt" rev-parse --show-toplevel 2>/dev/null) || continue
         [ -z "$(find "$wt" \( "${STALE_PRUNE[@]}" \) -prune -o -type f -mtime "-${STALE_DAYS}" -print -quit 2>/dev/null)" ] || continue
         while IFS= read -r dir; do
             # Trailing slash: venvs ignore themselves through an inner `*` .gitignore, which
             # only matches when the directory is named with a slash.
             git -C "$wt" check-ignore -q "$dir/" 2>/dev/null || continue
+            # Nested clones are not visible to the outer repo's ignore rules or ls-files.
+            dir_top=$(git -C "$dir" rev-parse --show-toplevel 2>/dev/null) || continue
+            [ "$dir_top" = "$wt_top" ] || continue
+            [ -z "$(find "$dir" -name .git -print -quit 2>/dev/null)" ] || continue
             # Keep any tracked file or untracked-but-not-ignored file: an inner .gitignore can
             # re-include files (`!keep`) under a directory that check-ignore reports as ignored.
             # Captured without a pipe so a failing git command stops the deletion.

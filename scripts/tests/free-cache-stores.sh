@@ -78,7 +78,7 @@ mkdir -p "$code"
 git_user=(-c user.name=test -c user.email=test@example.invalid)
 make_venv() { mkdir -p "$1"; echo '*' > "$1/.gitignore"; echo 'home = /usr/bin' > "$1/pyvenv.cfg"; }
 age() { find "$1" -name .git -prune -o -type f -exec touch -t 202001010000 {} +; }
-for repo in stale-self stale-ignored stale-unignored stale-tracked stale-inner stale-closed main-codex fresh; do git init -q "$code/$repo"; done
+for repo in stale-self stale-ignored stale-unignored stale-tracked stale-inner stale-closed stale-nested main-codex fresh; do git init -q "$code/$repo"; done
 make_venv "$code/stale-closed/venv"
 git -C "$code/stale-closed" "${git_user[@]}" commit -q --allow-empty -m init
 
@@ -114,9 +114,24 @@ mkdir -p "$code/main-codex/.codex/worktrees"
 git -C "$code/main-codex" worktree add -q "$code/main-codex/.codex/worktrees/wt" -b wt-test
 make_venv "$code/main-codex/.codex/worktrees/wt/.venv"
 
+# Nested clones (not submodules) under an idle outer repo that ignores node_modules/ and build/:
+# the outer repo must not judge (and delete) directories owned by another repository.
+printf 'node_modules/\nbuild/\n' > "$code/stale-nested/.gitignore"
+git -C "$code/stale-nested" add -A
+git -C "$code/stale-nested" "${git_user[@]}" commit -q -m init
+git init -q "$code/stale-nested/inner"
+mkdir -p "$code/stale-nested/inner/node_modules"
+echo keep > "$code/stale-nested/inner/node_modules/keep.js"
+git -C "$code/stale-nested/inner" add -A
+git -C "$code/stale-nested/inner" "${git_user[@]}" commit -q -m init
+git init -q "$code/stale-nested/build/nested"
+echo keep > "$code/stale-nested/build/nested/keep.txt"
+git -C "$code/stale-nested/build/nested" add -A
+git -C "$code/stale-nested/build/nested" "${git_user[@]}" commit -q -m init
+
 make_venv "$code/fresh/.venv"
 
-for repo in stale-self stale-ignored stale-unignored stale-tracked stale-inner stale-closed main-codex; do age "$code/$repo"; done
+for repo in stale-self stale-ignored stale-unignored stale-tracked stale-inner stale-closed stale-nested main-codex; do age "$code/$repo"; done
 echo src > "$code/main-codex/.codex/worktrees/wt/src.py"
 echo src > "$code/fresh/src.py"
 
@@ -161,6 +176,8 @@ test ! -e "$code/main-codex/.venv"
 test -d "$code/main-codex/.codex/worktrees/wt/.venv"
 test -d "$code/fresh/.venv"
 test -f "$code/stale-inner/venv/keep.txt"
+test -f "$code/stale-nested/inner/node_modules/keep.js"
+test -f "$code/stale-nested/build/nested/keep.txt"
 
 cp "$fixture/bin/pip3" "$fixture/bin/pip"
 rm -f "$TEST_LOG"
