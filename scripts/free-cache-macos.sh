@@ -262,10 +262,11 @@ fi
 # Dependency/build dirs in git clones and worktrees with no source file edited for STALE_DAYS.
 # Only gitignored dirs are removed; reinstall/rebuild if the repo is picked up again.
 # Submodules also have a .git file, so only gitdirs pointing into .git/worktrees count.
-# A clone's own scan skips .claude/worktrees: each worktree is judged on its own activity.
+# A clone's own scan skips client worktree dirs (.claude, .codex): each worktree is judged on its own activity.
 if [ -d "$CODE_ROOT" ]; then
     echo -e "${YELLOW}Clearing: deps/build output in repos and worktrees untouched for ${STALE_DAYS}+ days${NC}"
-    STALE_PRUNE=(-name .git -o -name node_modules -o -name .venv -o -name venv -o -name dist -o -name .expo -o -name .next -o -name .turbo -o -name build -o -path '*/.claude/worktrees')
+    WT_PRUNE=(-path '*/.claude/worktrees' -o -path '*/.codex/worktrees')
+    STALE_PRUNE=(-name .git -o -name node_modules -o -name .venv -o -name venv -o -name dist -o -name .expo -o -name .next -o -name .turbo -o -name build -o "${WT_PRUNE[@]}")
     while IFS= read -r gitpath; do
         if [ -f "$gitpath" ]; then
             grep -q '/worktrees/' "$gitpath" 2>/dev/null || continue
@@ -273,12 +274,19 @@ if [ -d "$CODE_ROOT" ]; then
         wt=$(dirname "$gitpath")
         [ -z "$(find "$wt" \( "${STALE_PRUNE[@]}" \) -prune -o -type f -mtime "-${STALE_DAYS}" -print -quit 2>/dev/null)" ] || continue
         while IFS= read -r dir; do
-            git -C "$wt" check-ignore -q "$dir" 2>/dev/null || continue
+            # Trailing slash: venvs ignore themselves through an inner `*` .gitignore, which
+            # only matches when the directory is named with a slash.
+            git -C "$wt" check-ignore -q "$dir/" 2>/dev/null || continue
+            # Keep any tracked file or untracked-but-not-ignored file: an inner .gitignore can
+            # re-include files (`!keep`) under a directory that check-ignore reports as ignored.
+            # Captured without a pipe so a failing git command stops the deletion.
+            kept=$(git -C "$wt" ls-files --cached --others --exclude-standard -- "$dir") || continue
+            [ -z "$kept" ] || continue
             size_kb=$(get_size_bytes "$dir")
             act rm -rf "$dir"
             TOTAL_FREED_KB=$((TOTAL_FREED_KB + size_kb))
             echo -e "${GREEN}  ✓ Removed $dir ($((size_kb / 1024))MB)${NC}"
-        done < <(find "$wt" -maxdepth 4 \( -name .git -o -path '*/.claude/worktrees' \) -prune -o -type d \
+        done < <(find "$wt" -maxdepth 4 \( -name .git -o "${WT_PRUNE[@]}" \) -prune -o -type d \
             \( -name node_modules -o -name .venv -o -name venv -o -name dist -o -name build -o -name .expo -o -name .next \) -print -prune 2>/dev/null)
     done < <(find "$CODE_ROOT" -maxdepth 5 -name node_modules -prune -o -name .git -prune -print 2>/dev/null)
     echo ""
@@ -397,11 +405,12 @@ if [ -n "$pip_command" ]; then
     echo ""
 fi
 
-# uv cache (if exists)
+# uv cache (if exists). Prune only unreferenced entries: uv clones installs from the cache
+# (APFS), so a full clean frees little and makes every new worktree re-download.
 if command -v uv &> /dev/null; then
-    echo -e "${YELLOW}Clearing: uv cache${NC}"
-    act uv cache clean 2>/dev/null || true
-    echo -e "${GREEN}  ✓ uv cache cleared${NC}"
+    echo -e "${YELLOW}Pruning: uv cache${NC}"
+    act uv cache prune
+    echo -e "${GREEN}  ✓ uv cache pruned${NC}"
     echo ""
 fi
 
