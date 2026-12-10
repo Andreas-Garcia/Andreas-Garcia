@@ -105,7 +105,7 @@ Present The Music Deck as the end-user game or product; do not mention its admin
 - **GrowTheMusicTree:** https://grow.themusictree.org/ (wip). **Next.js on Coolify (Docker/GHCR).**
 - **Portfolio / marketing site:** https://themusictree.org/ — **Next.js on Vercel** (when relevant).
 - **AudioMeta Python:** https://pypi.org/project/audiometa-python/ (not wip — published, completed)
-- **The Music Deck:** https://deck.themusictree.org/ (game) or https://deck-showcase.themusictree.org/ (showcase) (wip)
+- **The Music Deck:** https://deck-showcase.themusictree.org/ (wip) — always the showcase, never the game URL (deck.themusictree.org)
 - **TheMusicTreePipelines:** https://themusictree.org/projects/the-music-tree-pipelines (wip)
 
 **Links:** After the job experiences section, include a "Links" subsection listing all URLs in the format: `Project/Company Name: https://url.com`
