@@ -10,7 +10,7 @@ export COREPACK_HOME="$fixture/corepack cache"
 export TEST_STORE="$fixture/pnpm store/v11"
 unset XDG_CACHE_HOME LOCALAPPDATA
 
-for tool in du awk find rm; do
+for tool in du awk find id rm; do
     ln -s "$(command -v "$tool")" "$fixture/bin/$tool"
 done
 cat > "$fixture/bin/pip3" <<'MOCK'
@@ -94,5 +94,15 @@ echo cache > "$HOME/.cache/node/corepack/v1/package"
 run_cleanup
 test ! -e "$HOME/.cache/node/corepack/v1/package"
 if COREPACK_HOME=/ run_cleanup; then echo 'unsafe Corepack root accepted' >&2; exit 1; fi
+
+# Root is refused before any step runs (sudo leaves root-owned files and aborts at pip).
+mkdir -p "$fixture/root-bin"
+printf '#!/bin/sh\necho 0\n' > "$fixture/root-bin/id"
+chmod +x "$fixture/root-bin/id"
+if out=$(PATH="$fixture/root-bin:$fixture/bin" /bin/bash "$repo_root/scripts/free-cache-macos.sh" --dry-run 2>&1); then
+    echo 'root run was not refused' >&2
+    exit 1
+fi
+grep -q '^run without sudo' <<<"$out"
 
 echo 'Package-store cleanup regression checks passed.'

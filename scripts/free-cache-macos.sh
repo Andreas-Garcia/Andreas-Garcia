@@ -5,6 +5,13 @@
 
 set -e
 
+# Refuse root: pip disables its cache under root (~/Library/Caches is user-owned), so
+# `pip cache purge` fails and aborts the run, and root leaves root-owned files in $HOME.
+if [ "$(id -u)" -eq 0 ]; then
+    echo 'run without sudo: everything it cleans is user-owned, and root leaves root-owned files in $HOME' >&2
+    exit 1
+fi
+
 # --dry-run: report what would be freed without deleting anything or answering prompts.
 # Space freed by tool-driven steps (pre-commit gc, git gc, Docker, brew, package managers)
 # can't be estimated in advance, so it is not included in the dry-run total.
