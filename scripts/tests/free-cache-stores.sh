@@ -10,7 +10,7 @@ export COREPACK_HOME="$fixture/corepack cache"
 export TEST_STORE="$fixture/pnpm store/v11"
 unset XDG_CACHE_HOME LOCALAPPDATA
 
-for tool in du awk find id rm git grep dirname head; do
+for tool in du awk find id rm grep dirname head; do
     ln -s "$(command -v "$tool")" "$fixture/bin/$tool"
 done
 cat > "$fixture/bin/pip3" <<'MOCK'
@@ -33,7 +33,16 @@ case "$*" in
     *) exit 99 ;;
 esac
 MOCK
-chmod +x "$fixture/bin/pip3" "$fixture/bin/pnpm" "$fixture/bin/uv"
+# Real git, except that ls-files fails when TEST_LS_FILES_FAIL is set.
+export TEST_REAL_GIT="$(command -v git)"
+cat > "$fixture/bin/git" <<'MOCK'
+#!/bin/sh
+case "$*" in
+    *' ls-files '*) [ -z "${TEST_LS_FILES_FAIL:-}" ] || exit 128 ;;
+esac
+exec "$TEST_REAL_GIT" "$@"
+MOCK
+chmod +x "$fixture/bin/pip3" "$fixture/bin/pnpm" "$fixture/bin/uv" "$fixture/bin/git"
 
 # Execute the production helpers and package-store sections without running the
 # unrelated machine-wide cleanup operations.
@@ -69,7 +78,9 @@ mkdir -p "$code"
 git_user=(-c user.name=test -c user.email=test@example.invalid)
 make_venv() { mkdir -p "$1"; echo '*' > "$1/.gitignore"; echo 'home = /usr/bin' > "$1/pyvenv.cfg"; }
 age() { find "$1" -name .git -prune -o -type f -exec touch -t 202001010000 {} +; }
-for repo in stale-self stale-ignored stale-unignored stale-tracked stale-inner main-codex fresh; do git init -q "$code/$repo"; done
+for repo in stale-self stale-ignored stale-unignored stale-tracked stale-inner stale-closed main-codex fresh; do git init -q "$code/$repo"; done
+make_venv "$code/stale-closed/venv"
+git -C "$code/stale-closed" "${git_user[@]}" commit -q --allow-empty -m init
 
 make_venv "$code/stale-self/venv"
 git -C "$code/stale-self" add -A
@@ -105,7 +116,7 @@ make_venv "$code/main-codex/.codex/worktrees/wt/.venv"
 
 make_venv "$code/fresh/.venv"
 
-for repo in stale-self stale-ignored stale-unignored stale-tracked stale-inner main-codex; do age "$code/$repo"; done
+for repo in stale-self stale-ignored stale-unignored stale-tracked stale-inner stale-closed main-codex; do age "$code/$repo"; done
 echo src > "$code/main-codex/.codex/worktrees/wt/src.py"
 echo src > "$code/fresh/src.py"
 
@@ -123,6 +134,10 @@ if TEST_PRUNE_STATUS=2 run_cleanup; then echo 'pnpm failure was ignored' >&2; ex
 if TEST_STORE="$fixture/unexpected" run_cleanup; then echo 'invalid store accepted' >&2; exit 1; fi
 if TEST_UV_STATUS=2 run_cleanup; then echo 'uv failure was ignored' >&2; exit 1; fi
 test -f "${TEST_STORE%/*}/v10/package"
+
+# A failing listing must keep the venv (fail closed), not read as "nothing to keep".
+TEST_LS_FILES_FAIL=1 run_cleanup
+test -d "$code/stale-closed/venv"
 
 rm -f "$TEST_LOG"
 run_cleanup
