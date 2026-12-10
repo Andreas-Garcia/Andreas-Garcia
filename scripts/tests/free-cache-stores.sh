@@ -10,7 +10,7 @@ export COREPACK_HOME="$fixture/corepack cache"
 export TEST_STORE="$fixture/pnpm store/v11"
 unset XDG_CACHE_HOME LOCALAPPDATA
 
-for tool in du awk find id rm; do
+for tool in du awk find id rm git grep dirname head; do
     ln -s "$(command -v "$tool")" "$fixture/bin/$tool"
 done
 cat > "$fixture/bin/pip3" <<'MOCK'
@@ -26,14 +26,23 @@ case "$*" in
     *) exit 99 ;;
 esac
 MOCK
-chmod +x "$fixture/bin/pip3" "$fixture/bin/pnpm"
+cat > "$fixture/bin/uv" <<'MOCK'
+#!/bin/sh
+case "$*" in
+    'cache prune') echo 'uv cache prune' >> "$TEST_LOG"; exit "${TEST_UV_STATUS:-0}" ;;
+    *) exit 99 ;;
+esac
+MOCK
+chmod +x "$fixture/bin/pip3" "$fixture/bin/pnpm" "$fixture/bin/uv"
 
 # Execute the production helpers and package-store sections without running the
 # unrelated machine-wide cleanup operations.
 sed '/^# Prune VS Code-style/,$d' "$repo_root/scripts/free-cache-macos.sh" > "$fixture/cleanup.sh"
-sed -n '/^# pip cache (if exists)/,/^# uv cache (if exists)/{ /^# uv cache (if exists)/!p; }' \
+sed -n '/^# pip cache (if exists)/,/^# pnpm store (if exists)/{ /^# pnpm store (if exists)/!p; }' \
     "$repo_root/scripts/free-cache-macos.sh" >> "$fixture/cleanup.sh"
 sed -n '/^# pnpm store (if exists)/,/^# pre-commit hook envs/{ /^# pre-commit hook envs/!p; }' \
+    "$repo_root/scripts/free-cache-macos.sh" >> "$fixture/cleanup.sh"
+sed -n '/^# Dependency\/build dirs in git clones/,/^# Worktrees under/{ /^# Worktrees under/!p; }' \
     "$repo_root/scripts/free-cache-macos.sh" >> "$fixture/cleanup.sh"
 
 for version in v9 v10 v11 v12 v10-backup; do
@@ -52,8 +61,51 @@ run_cleanup() {
     PATH="$fixture/bin" /bin/bash "$fixture/cleanup.sh" "$@" > "$fixture/output.log" 2>&1
 }
 
+# Dependency dirs in repos and worktrees. Venvs ignore themselves through an inner `*`
+# .gitignore, so they are only matched with a trailing slash. Stale repos are aged;
+# $code/fresh and the active client worktree stay recent.
+code="$HOME/git"
+mkdir -p "$code"
+git_user=(-c user.name=test -c user.email=test@example.invalid)
+make_venv() { mkdir -p "$1"; echo '*' > "$1/.gitignore"; echo 'home = /usr/bin' > "$1/pyvenv.cfg"; }
+age() { find "$1" -name .git -prune -o -type f -exec touch -t 202001010000 {} +; }
+for repo in stale-self stale-ignored stale-unignored stale-tracked main-codex fresh; do git init -q "$code/$repo"; done
+
+make_venv "$code/stale-self/venv"
+git -C "$code/stale-self" add -A
+git -C "$code/stale-self" "${git_user[@]}" commit -q --allow-empty -m init
+
+echo '.venv/' > "$code/stale-ignored/.gitignore"
+make_venv "$code/stale-ignored/.venv"
+git -C "$code/stale-ignored" add -A
+git -C "$code/stale-ignored" "${git_user[@]}" commit -q --allow-empty -m init
+
+git -C "$code/stale-unignored" "${git_user[@]}" commit -q --allow-empty -m init
+mkdir -p "$code/stale-unignored/build"; echo out > "$code/stale-unignored/build/out.txt"
+
+echo 'dist/' > "$code/stale-tracked/.gitignore"
+mkdir -p "$code/stale-tracked/dist"; echo keep > "$code/stale-tracked/dist/keep.txt"
+git -C "$code/stale-tracked" add -A
+git -C "$code/stale-tracked" add -f dist/keep.txt
+git -C "$code/stale-tracked" "${git_user[@]}" commit -q --allow-empty -m init
+
+make_venv "$code/main-codex/.venv"
+git -C "$code/main-codex" add -A
+git -C "$code/main-codex" "${git_user[@]}" commit -q --allow-empty -m init
+mkdir -p "$code/main-codex/.codex/worktrees"
+git -C "$code/main-codex" worktree add -q "$code/main-codex/.codex/worktrees/wt" -b wt-test
+make_venv "$code/main-codex/.codex/worktrees/wt/.venv"
+
+make_venv "$code/fresh/.venv"
+
+for repo in stale-self stale-ignored stale-unignored stale-tracked main-codex; do age "$code/$repo"; done
+echo src > "$code/main-codex/.codex/worktrees/wt/src.py"
+echo src > "$code/fresh/src.py"
+
 run_cleanup --dry-run
 test ! -e "$TEST_LOG"
+test -d "$code/stale-self/venv"
+test -d "$code/stale-ignored/.venv"
 test -f "${TEST_STORE%/*}/v10/package"
 test -f "$COREPACK_HOME/v1/package"
 grep -q 'pnpm older store (v10)' "$fixture/output.log"
@@ -62,6 +114,7 @@ grep -q 'Corepack package-manager downloads (v1)' "$fixture/output.log"
 if TEST_PIP_STATUS=2 run_cleanup; then echo 'pip failure was ignored' >&2; exit 1; fi
 if TEST_PRUNE_STATUS=2 run_cleanup; then echo 'pnpm failure was ignored' >&2; exit 1; fi
 if TEST_STORE="$fixture/unexpected" run_cleanup; then echo 'invalid store accepted' >&2; exit 1; fi
+if TEST_UV_STATUS=2 run_cleanup; then echo 'uv failure was ignored' >&2; exit 1; fi
 test -f "${TEST_STORE%/*}/v10/package"
 
 rm -f "$TEST_LOG"
@@ -74,6 +127,16 @@ test ! -e "$COREPACK_HOME/v1/package"
 test ! -e "$COREPACK_HOME/v2/package"
 test -f "$COREPACK_HOME/lastKnownGood.json"
 test -f "$fixture/external/package"
+
+grep -q '^uv cache prune$' "$TEST_LOG"
+if grep -q '^uv cache clean$' "$TEST_LOG"; then echo 'uv cache clean still used' >&2; exit 1; fi
+test ! -e "$code/stale-self/venv"
+test ! -e "$code/stale-ignored/.venv"
+test -f "$code/stale-unignored/build/out.txt"
+test -f "$code/stale-tracked/dist/keep.txt"
+test ! -e "$code/main-codex/.venv"
+test -d "$code/main-codex/.codex/worktrees/wt/.venv"
+test -d "$code/fresh/.venv"
 
 cp "$fixture/bin/pip3" "$fixture/bin/pip"
 rm -f "$TEST_LOG"
