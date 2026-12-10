@@ -3,15 +3,15 @@
   <rect width="495" height="195" fill="#0d1117" rx="8" />
   <rect x="10" y="10" width="475" height="175" fill="#161b22" rx="6" />
   <text x="247" y="35" text-anchor="middle" font-family="Segoe UI, -apple-system, BlinkMacSystemFont, sans-serif" font-size="18" font-weight="700" fill="#ff6e96">Most Used Languages</text>
-  <rect x="20" y="60" width="234.07759358712195" height="10" fill="#3776ab" rx="2" />
-  <rect x="254.07759358712195" y="60" width="146.74993165995008" height="10" fill="#3178c6" rx="2" />
-  <rect x="400.827525247072" y="60" width="27.421431846053398" height="10" fill="#89e051" rx="2" />
-  <rect x="428.2489570931254" y="60" width="20.54356282536864" height="10" fill="#ed8b00" rx="2" />
-  <rect x="448.792519918494" y="60" width="10.415513702778421" height="10" fill="#f7df1e" rx="2" />
-  <rect x="459.2080336212724" y="60" width="5.67944698787334" height="10" fill="#1572b6" rx="2" />
-  <rect x="464.88748060914577" y="60" width="4.285767177633605" height="10" fill="#00add8" rx="2" />
-  <rect x="469.17324778677937" y="60" width="2.750470631068053" height="10" fill="#3776ab" rx="2" />
-  <rect x="471.9237184178474" y="60" width="1.1152886051021749" height="10" fill="#89e051" rx="2" />
+  <rect x="20" y="60" width="234.07604570778247" height="10" fill="#3776ab" rx="2" />
+  <rect x="254.07604570778247" y="60" width="146.75197001785045" height="10" fill="#3178c6" rx="2" />
+  <rect x="400.8280157256329" y="60" width="27.42125051700279" height="10" fill="#89e051" rx="2" />
+  <rect x="428.2492662426357" y="60" width="20.54342697743903" height="10" fill="#ed8b00" rx="2" />
+  <rect x="448.79269322007474" y="60" width="10.415444828358519" height="10" fill="#f7df1e" rx="2" />
+  <rect x="459.2081380484333" y="60" width="5.679409431529233" height="10" fill="#1572b6" rx="2" />
+  <rect x="464.8875474799625" y="60" width="4.285738837242855" height="10" fill="#00add8" rx="2" />
+  <rect x="469.17328631720534" y="60" width="2.750452443096285" height="10" fill="#3776ab" rx="2" />
+  <rect x="471.9237387603016" y="60" width="1.1152812300597246" height="10" fill="#89e051" rx="2" />
   <circle cx="26.0" cy="96" r="5" fill="#3776ab" />
   <text x="38.0" y="100" font-family="Segoe UI, -apple-system, BlinkMacSystemFont, sans-serif" font-size="12" fill="#c9d1d9">Python 51.45%</text>
   <circle cx="177.66666666666666" cy="96" r="5" fill="#3178c6" />
