@@ -40,6 +40,9 @@ Core strengths:
 - Backend systems — Python (4+ years), Django REST Framework (4+ years), Flask, Node.js/NestJS (1+ year), PostgreSQL (5+ years), `uv` for dependency management.
   Experienced in designing robust APIs, distributed services, and scalable backend architectures aligned with business needs.
 
+- Data engineering — Python, Polars, DuckDB, Parquet, SPARQL (Wikidata), PostgreSQL, Jupyter / `networkx`; earlier SQL, SSIS and SQL Server ETL at Cleversys (2+ years).
+  Building [TheMusicTreePipelines](https://github.com/BehindTheMusicTree/the-music-tree-pipelines), a `uv` monorepo of bronze → silver → gold pipelines (MusicBrainz, Wikidata, curation) with data-quality checks and a 90% coverage gate in CI, feeding 30.9M songs into GrowTheMusicTree through staged bulk imports.
+
 - DevOps & automation — Docker Compose, CI/CD pipelines (GitHub Actions, GHCR), GitFlow, Ansible, Coolify, Vercel, observability with Prometheus & Grafana.
   Strong automation culture with rigorous application of Clean Code, monitoring, and quality‑driven engineering practices.
 
@@ -66,7 +69,7 @@ I’m driven by real-world impact—building tools that are well-tested, documen
   [![GitHub — repository](https://img.shields.io/badge/code-181717?style=flat-square&logo=github&logoColor=white)](https://github.com/BehindTheMusicTree/audiometa) [![GitHub — issues](https://img.shields.io/badge/issues-181717?style=flat-square&logo=github&logoColor=white)](https://github.com/BehindTheMusicTree/audiometa/issues) [![PyPI version](https://img.shields.io/pypi/v/audiometa-python?style=flat-square)](https://pypi.org/project/audiometa-python/) [![Downloads](https://img.shields.io/pepy/dt/audiometa-python?style=flat-square)](https://pepy.tech/project/audiometa-python)
 - [**AudioMeta Webapp**](https://themusictree.org/projects/audiometa-webapp) — Next.js app to inspect and edit audio file metadata in the browser on **Vercel** ([audiometa.themusictree.org](https://audiometa.themusictree.org)).  
   [![GitHub — repository](https://img.shields.io/badge/code-181717?style=flat-square&logo=github&logoColor=white)](https://github.com/BehindTheMusicTree/audiometa-frontend) [![GitHub — issues](https://img.shields.io/badge/issues-181717?style=flat-square&logo=github&logoColor=white)](https://github.com/BehindTheMusicTree/audiometa-frontend/issues) <a href="https://audiometa.themusictree.org/" title="AudioMeta live app"><img src="https://raw.githubusercontent.com/BehindTheMusicTree/organization-assets/main/src/icons/behind-the-music-tree/audiometa-logo.svg" alt="AudioMeta live app" width="22" height="22"></a>
-- [**The Music Deck**](https://deck-showcase.themusictree.org/) — Collectible music card game: open boosters, build tracklists, and battle through genre-based strategy. Game monorepo (Expo / React Native client + NestJS game API, [deck.themusictree.org](https://deck.themusictree.org)) and admin monorepo (Next.js admin/showcase + NestJS catalog API).
+- [**The Music Deck**](https://deck-showcase.themusictree.org/) — Collectible music card game: open boosters, build tracklists, and battle through genre-based strategy. Game monorepo (Expo / React Native client + NestJS game API, [deck-showcase.themusictree.org](https://deck-showcase.themusictree.org/)) and admin monorepo (Next.js admin/showcase + NestJS catalog API).
 - [**Audio Fingerprinter**](https://github.com/BehindTheMusicTree/audio-fingerprinter) — **Shipped** Dockerized Flask microservice for Chromaprint/fpcalc audio fingerprints (`/fingerprint-audio`, Docker + Gunicorn).  
   [![GitHub — repository](https://img.shields.io/badge/code-181717?style=flat-square&logo=github&logoColor=white)](https://github.com/BehindTheMusicTree/audio-fingerprinter) [![GitHub — issues](https://img.shields.io/badge/issues-181717?style=flat-square&logo=github&logoColor=white)](https://github.com/BehindTheMusicTree/audio-fingerprinter/issues)
 
@@ -175,24 +178,43 @@ I’m driven by real-world impact—building tools that are well-tested, documen
 - Réalisé des études de marché et créé des personas utilisateurs ; travail sur un plan d'affaires non abouti
 - Monitored the carbon footprint of all TheMusicTree web apps using [Website Carbon](https://www.websitecarbon.co)
 
-##### 🌳 [**GrowTheMusicTree**](https://github.com/BehindTheMusicTree/grow-the-music-tree-frontend) · [**GrowTheMusicTreeAPI**](https://github.com/BehindTheMusicTree/grow-the-music-tree-api)
+##### 🌳 [**GrowTheMusicTree**](https://grow.themusictree.org) · [frontend](https://github.com/BehindTheMusicTree/grow-the-music-tree-frontend) · [API](https://github.com/BehindTheMusicTree/grow-the-music-tree-api)
+
+**👉 Try it live: [grow.themusictree.org](https://grow.themusictree.org)**
 
 - Building the public map of global music genres (6,000+ genres, 30.9M songs, 1.46M artists in production), backed by a companion reference API, with an admin area to curate the genre tree
 - **Features:**
-  - Interactive genre tree with a text outline view, Maps-style genre search, and a built-in audio player that skips unplayable YouTube tracks
-  - Admin curation area (Google sign-in): curation list editor, per-genre rules, edit history, pipeline sync status, and import monitoring
+  - **Explore every genre on one living map** — an interactive genre tree with a radial Pop/Core view (Mainstream Pop at the center, every genre radiating out) and a text outline, each root genre in its own color, nodes sized by song count or total YouTube views, and zoom into any root to explore its subtree
+  - **Press play on any genre** — a built-in player turns each genre into a playlist of playable YouTube songs, flagging blocked or removed videos instead of breaking playback
+  - **One search bar for everything** — Maps-style search that finds genres and artists (accent- and typo-tolerant) and flies straight to them
+  - **Artist pages** — type, country, active years, members and bands, a discography grouped into albums, EPs and singles, links to Wikipedia, Spotify and MusicBrainz, and "Play all" for the artist's catalog, opening as a panel over the tree
+  - **Music on a globe** — a MapLibre GL world map colored by song count: drill from continents to countries and regions, and overlay cultural zones such as the Celtic nations
+  - **A genealogy of music traditions** — a zoomable timeline of traditions, their successions and their lineage links, region by region across the centuries
+  - **Every view is a shareable link** — the selected genre, artist, zoom, view position and map region live in the URL, so a copied link reopens exactly what you saw
+  - **Mobile-ready** — bottom-sheet panels, touch-sized controls and pinch-to-zoom on phones
+  - **Admin curation studio** (Google sign-in) — 18 curation lists grouped by intent, per-genre rules, genre and root review queues, one-click reparenting with Undo, full edit history, and pipeline control: launch a curation run or a full ingestion, follow it live, and track every import
 - **Technical:**
   - Frontend:
-    - Next.js 16 (App Router), React 19, TypeScript, Tailwind CSS
-    - Interactive **D3.js** genre-tree visualization, published as a standalone package (`@behindthemusictree/genre-tree-view`) and consumed by the app
-    - Shared transport/auth/player/UI plumbing, published as a standalone package (`@behindthemusictree/app-kit`) and consumed by the app
+    - Next.js 16 (App Router), React 19, TypeScript, Tailwind CSS, TanStack Query, Zod-validated API responses, Auth.js (Google sign-in)
+    - Interactive **D3.js** genre-tree visualization: the standalone `@behindthemusictree/genre-tree-view` package provides the layouts (radial wheel, Pop/Core radial, outline), and `app-kit` composes them into the Pop/Core and outline views the app shows
+    - **MapLibre GL** globe rendering a Natural Earth **PMTiles** vector tileset from object storage: drill-down is a layer filter and a bounds fit, with no network fetch
+    - Zoomable SVG genealogy chart with a sticky piecewise year axis and collision-aware labels prioritized by Wikidata sitelinks
+    - URL as the source of truth for view state (genre, artist, zoom, pan, region), with history entries for navigation and replace-only for panning
+    - Shared transport/auth/player/UI plumbing, published as standalone packages (`@behindthemusictree/app-kit`, `app-kit-ui`, `brand`) on npm and consumed by the app
+    - Server-side API proxy keeping upstream immutable `Cache-Control`, GET retries on network failures, and Sentry error tracking
+    - Cookieless self-hosted analytics (Umami) proxied first-party so ad blockers don't drop hits
     - Tested with Vitest
     - Deployed on self-hosted **Coolify** ([grow.themusictree.org](https://grow.themusictree.org)): CI (GitHub Actions) runs lint/typecheck/test/build on every PR, builds a Docker image pushed to GHCR, and deploys `develop` to staging and `main` to production, using GitFlow for branching and release management
+    - Release gate: PRs to `main` and the production deploy fail unless the production API reports at least the version the frontend requires, so a frontend release can't ship ahead of its API
   - Backend (GrowTheMusicTreeAPI):
     - Django REST Framework and PostgreSQL, consuming the shared genre/tag package to serve genre-tree data to the frontend, with the full tree served in one cached request
-    - Staged bulk song import runs fed by TheMusicTreePipelines (gzip NDJSON parts, Postgres `COPY`, set-based merge), loading 30.9M songs and 1.46M artists into a 19 GB production database
-    - Curation system turning admin genre edits into curation rules, with edit history and an advisory lock on writes
-    - CI on Postgres 16 with query-budget and latency checks
+    - Staged bulk song and artist import runs fed by TheMusicTreePipelines (gzip NDJSON parts, Postgres `COPY`, set-based merge, upserts on MusicBrainz IDs), loading 30.9M songs and 1.46M artists into a 19 GB production database
+    - Background workers (django-q2 + Redis) running imports and queuing pipeline runs (curation rebuild, full ingestion, sync) requested from the admin
+    - Curation system turning admin genre edits into curation rules, with edit history, an advisory lock on writes, and Wikidata redirect resolution reported back by the pipeline
+    - Public, cacheable snapshot endpoints for the genealogy and region map (`ETag` checksums, `304 Not Modified`, gzip), with map geometry served as one immutable content-addressed tileset
+    - Role-based access: public reads, Google ID-token admin writes, and scoped API keys for the pipeline and curators
+    - Quality gates in CI: Ruff, mypy, migration drift check, pytest on Postgres 16, per-endpoint query budgets (constant query count whatever the row count) and median-latency SLOs measured against a pinned snapshot of production pipeline output
+    - Dev setup seeding a working genre tree on an empty database, and a one-command restore of the latest production backup (daily `pg_dump` to Cloudflare R2)
     - Deployed to self-hosted **Coolify**
 
 ##### 🎧 [**HearTheMusicTree**](https://github.com/BehindTheMusicTree/hear-the-music-tree-api) · [**hear-the-music-tree-frontend**](https://github.com/BehindTheMusicTree/hear-the-music-tree-frontend)
@@ -248,7 +270,7 @@ I’m driven by real-world impact—building tools that are well-tested, documen
   - Collection binder and Tracklist Builder for player decks
   - **MapLibre GL** interactive world map coloring subgenres by region, and an era-by-era "Genre Wheel" visualizing genre lineage and transitions
 - **Technical:**
-  - Game monorepo: cross-platform client with Expo (Expo Router, NativeWind), React Native, and React Native Web, targeting iOS, Android, and web from a single TypeScript codebase ([deck.themusictree.org](https://deck.themusictree.org)); standalone NestJS game API with Google sign-in and cookie sessions; battle engine published as a package; Android builds with EAS
+  - Game monorepo: cross-platform client with Expo (Expo Router, NativeWind), React Native, and React Native Web, targeting iOS, Android, and web from a single TypeScript codebase ([deck-showcase.themusictree.org](https://deck-showcase.themusictree.org/)); standalone NestJS game API with Google sign-in and cookie sessions; battle engine published as a package; Android builds with EAS
   - Admin monorepo (Nx + pnpm): Next.js (**Turbopack**) admin and showcase apps, NestJS + Prisma catalog API, Style Dictionary design tokens, card rendering through a Postgres-backed render queue, and automatic publication of the game manifest
   - Release pipeline with GitHub Actions deploying `develop` to staging and `main` to production on self-hosted **Coolify**
 
@@ -259,39 +281,56 @@ I’m driven by real-world impact—building tools that are well-tested, documen
 - Containerized deployment with Docker + Gunicorn, health checks, and runtime env validation; image built in CI, pushed to GHCR, and deployed on **Coolify**
 - Managed dependencies with `uv` for reproducible, faster container builds
 
-##### 🧬 [**TheMusicTreePipelines**](https://github.com/BehindTheMusicTree/the-music-tree-pipelines)
+##### 🧬 [**TheMusicTreePipelines**](https://themusictree.org/projects/the-music-tree-pipelines) · [GitHub](https://github.com/BehindTheMusicTree/the-music-tree-pipelines)
 
-- Structured as a `uv` workspace monorepo (one pipeline per source/target data product, shared lockfile and dev toolchain), with Ruff, mypy, pytest (unit/integration tiers) and `pytest-cov` with a 90% coverage threshold, and `actionlint` enforced via pre-commit and CI
+- The data engine behind GrowTheMusicTree: every night, it turns MusicBrainz, Wikidata, Glottolog and Natural Earth into a curated genre tree, 30.9M songs, 1.46M artists, a world map of music and a genealogy of music traditions
+- Structured as a `uv` workspace monorepo of bronze → silver → gold pipelines (one per source/target data product, shared lockfile and dev toolchain), with Ruff, mypy, pytest (unit/integration tiers) and `pytest-cov` with a 90% coverage threshold, and `actionlint` enforced via pre-commit and CI
 - **musicbrainz** — Python/Polars/Postgres ETL reconstructing a genre hierarchy (root genre → subgenre → recording) from MusicBrainz's flat genre list, using Wikidata as a reference taxonomy
-  - Bronze layer (raw MusicBrainz tables to Parquet via Polars, queryable directly with DuckDB) and silver layer (recording genres, links, YouTube playability status, songs export keyed by MusicBrainz recording ID)
+  - Bronze layer (raw MusicBrainz tables to Parquet via Polars, queryable directly with DuckDB) and silver layer: recording genres and links, genres inherited from releases, songs, artists with aliases, members, links and discographies
+  - YouTube playability checks through the YouTube Data API: batched, parallel requests with retries, and statuses cached for 7 days to stay within quota
   - Integration-tested against a real MusicBrainz Postgres sample dataset, loaded via a vendored `musicbrainz-docker` submodule and cached in CI
 - **wikidata** — ingests Wikidata's music genre taxonomy live from the public SPARQL endpoint, rooted at `Q188451` ("music genre") and walking its `P279` ("subclass of") / `P361` ("part of") edges
-  - Bronze: raw genre edges as queried; Silver: a multi-step Polars pipeline (item-link enrichment, regional classification, genre-parent flagging, pruning) splitting the taxonomy into canonical and regional genre hierarchies
+  - Resilient client for a flaky public endpoint: identified User-Agent, bounded retry budget with exponential backoff to ride out Wikidata Query Service brownouts
+  - Bronze: raw genre edges as queried; Silver: a nine-step Polars pipeline (non-genre pruning, regional classification, main-parent selection, canonical and regional hierarchies, root acceptance) splitting the taxonomy into canonical and regional genre hierarchies, plus artist images with their Wikimedia Commons license metadata
   - Explored via a Jupyter notebook (`notebooks/explore_genre_tree.ipynb`) doing tabular and `networkx` graph analysis of the bronze genre tree
-- **curation** — pulls the curation rules edited in GrowTheMusicTree's admin back into the pipelines
-- **gold** — canonical and regional genre-tree exports (Wikidata QIDs, secondary parents), genre match report, and songs export as gzip NDJSON parts, with data-quality checks
-- Gold outputs are ingested by GrowTheMusicTreeAPI through staged bulk imports
+- **geohistory** — pinned Glottolog and Natural Earth releases modeled into cultural entities, their footprints, time spans and successions, and the lanes of the music-traditions genealogy
+- **curation** — pulls the curation rules edited in GrowTheMusicTree's admin back into the pipelines, failing fast on any schema mismatch; the pipeline reports Wikidata redirects and unresolved ids back to the API
+- **gold** — the consumer-facing layer and the first cross-pipeline join:
+  - Canonical and regional genre-tree exports (Wikidata QIDs, secondary parents), with unaccepted roots flagged for review
+  - Genre matching cascade reconciling free-text MusicBrainz tags with the Wikidata taxonomy (exact, normalized, manual aliases, Wikidata aliases, per-song disambiguation, then lineage and manual precedence), at recording, release-group or artist level
+  - Songs and artists as gzip NDJSON parts, with incremental delta exports: only changed rows and deletions are sent, compared column by column against the last successfully synced snapshot, so a failed sync is simply re-sent on the next run
+  - Region map: world, country, regional and cultural-zone geometries built with Shapely and compiled with tippecanoe into a single **PMTiles** vector tileset
+  - Genealogy document of music traditions, validated against a JSON Schema
+- **Data quality** — shared checks (non-empty outputs, value ranges, ID formats, field lengths matching the API's limits) and JSON Schema validation of every export, so bad data fails the pipeline instead of an hours-long import
+- **Contract monitoring** — a nightly "Live contract" CI workflow tests the public APIs (Wikidata Query Service, Wikidata, Commons) before the midnight production run, catching upstream changes before they break the pipeline
+- Gold outputs are ingested by GrowTheMusicTreeAPI through staged bulk imports, and pinned snapshots feed the API's latency SLO suite and the genre-tree-view playground
 
 ##### 📦 Shared Packages
 
 - Generic HTTP-layer Django infrastructure (pagination, filtering, permissions, viewsets, error handling), packaged as [`the-music-tree-api-kit`](https://github.com/BehindTheMusicTree/the-music-tree-api-kit), consumed by both HearTheMusicTree and GrowTheMusicTreeAPI
 - Genre/tag/criteria domain logic (multi-parent genre hierarchy), packaged as [`the-music-tree-genre-kit`](https://github.com/BehindTheMusicTree/the-music-tree-genre-kit), consumed by both HearTheMusicTree and GrowTheMusicTreeAPI
-- GrowTheMusicTree's D3 genre-tree visualization and text outline view, published as [`@behindthemusictree/genre-tree-view`](https://github.com/BehindTheMusicTree/genre-tree-view), consumed by GrowTheMusicTree
+- GrowTheMusicTree's D3 genre-tree layouts (radial wheel, Pop/Core radial, text outline), published as [`@behindthemusictree/genre-tree-view`](https://github.com/BehindTheMusicTree/genre-tree-view), consumed by GrowTheMusicTree
 - Shared transport/auth/player/UI plumbing, published as [`@behindthemusictree/app-kit`](https://github.com/BehindTheMusicTree/app-kit), consumed by both GrowTheMusicTree and HearTheMusicTree frontends
 - Maintaining [`@behindthemusictree/brand`](https://github.com/BehindTheMusicTree/the-music-tree-brand), a shared design-token/asset package (colors, components, marks) consumed across all TheMusicTree React apps
 - Extracted a design-system-only [`@behindthemusictree/ui`](https://github.com/BehindTheMusicTree/ui) package (Button, Input, Table, Pagination, and other primitives) out of app-kit for independent versioning, consumed by app-kit and both frontends
 
 ##### 🛠️ [**Infrastructure**](https://themusictree.org/projects/infrastructure)
 
-- Built and maintain the provisioning pipeline for the whole TheMusicTree ecosystem: Ansible + GitHub Actions, tag-triggered, applying root → staging → prod in sequence (a failed staging apply blocks prod)
-- Container orchestration via Coolify with Traefik routing every app (APIs, fronts, admin, game, MusicBrainz mirror) by hostname; apps deployed from prebuilt GHCR images
-- Self-hosted GitHub Actions runners (including an Android runner for EAS builds) and a self-hosted Nx remote cache
-- Orchestrates TheMusicTreePipelines runs, syncing songs to GrowTheMusicTree through staged imports
-- Set up monitoring (Prometheus, Grafana) and alerting (Uptime Kuma to Discord) provisioned automatically alongside the apps
-- Automated Cloudflare DNS record management (A/CNAME) via Ansible, idempotent and declarative
-- Implemented Zero Trust access control, hardened origin protection against direct-IP bypass, brute-force protection, and least-privilege SSH accounts
-- Automated offsite backups to Cloudflare R2 (S3-compatible) with an automated restore drill, plus CORS policy and custom-domain management for app-facing R2 asset buckets
-- Automated SSL certificates via Traefik ACME
+- The platform running the whole TheMusicTree ecosystem (GrowTheMusicTree, HearTheMusicTree, The Music Deck, a MusicBrainz mirror, analytics), designed, provisioned and operated solo as infrastructure as code
+- **Provisioning** — Ansible driven by GitHub Actions, tag-triggered and released with semantic versioning: one job lints and syntax-checks the playbooks, then applies root → staging → prod in sequence, so a failed staging apply blocks prod
+  - Two-host topology: an application host running Coolify and Traefik for prod and staging, and a separate build host for CI runners and their cache, each with its own playbook
+  - Coolify projects, environments, apps and databases declared in one file and applied idempotently through the Coolify API
+- **Deployment** — Traefik routes every app by hostname; `main` auto-deploys to production and `develop` to staging, while app repos' CI pushes prebuilt GHCR images that Coolify pulls (no builds on the production host)
+- **CI platform** — self-hosted, ephemeral GitHub Actions runners with dedicated lanes (general, deployment, package publishing, Android/EAS), non-root with no Docker socket, CPU/memory/PID limits and no swap, plus a self-hosted Nx remote cache
+  - A watchdog recycles runners stuck after a job (a known `actions/runner` deadlock), and a drift check verifies which repositories the runner group may serve
+- **Data pipeline operations** — runs TheMusicTreePipelines for prod and staging under systemd: a nightly run is enqueued through GrowTheMusicTree's API and claimed by an outbound-only poller (the same path as admin-triggered runs), with a shared lock serializing runs, per-run timings, Discord reports and publication of the region tileset to R2
+- **Observability** — Prometheus, Grafana, cAdvisor and node_exporter provisioned with the apps, Grafana alert rules for both hosts (build-host metrics through a restricted SSH tunnel), validated on an isolated test bench, and Uptime Kuma checks alerting to Discord
+- **Backups & disaster recovery** — daily prod Postgres dumps shipped offsite to Cloudflare R2, with a fallback sync for nights when Coolify's own upload fails silently, and daily dated snapshots of the asset buckets with 30-day retention
+  - Monthly automated restore drill: every prod database is restored from R2 into a throwaway, network-isolated container and sanity-checked, through a scoped Docker proxy that cannot touch prod containers
+  - Nightly prod → staging refresh of The Music Deck's database and asset buckets, kept together because the database stores asset keys
+- **Security** — Cloudflare DNS and Zero Trust Access managed by Ansible, origin protected against direct-IP bypass, real client IPs preserved through Cloudflare and Traefik, fail2ban brute-force protection, least-privilege SSH accounts with pinned host keys, and narrowly scoped tokens (e.g. a backup token limited to its bucket)
+- **Self-maintaining host** — scheduled Docker cache pruning, unattended security updates with reboots only when the kernel requires one (and a check that Coolify came back up), and automatic SSL certificates via Traefik ACME
+- R2 buckets for app assets and map tiles configured as code: CORS, custom domains, public-access settings
 
 #### Major Music Events Company - Consultant
 
