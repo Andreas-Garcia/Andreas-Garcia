@@ -282,7 +282,9 @@ if [ -d "$CODE_ROOT" ]; then
             # Nested clones are not visible to the outer repo's ignore rules or ls-files.
             dir_top=$(git -C "$dir" rev-parse --show-toplevel 2>/dev/null) || continue
             [ "$dir_top" = "$wt_top" ] || continue
-            [ -z "$(find "$dir" -name .git -print -quit 2>/dev/null)" ] || continue
+            # Captured without a pipe: an unreadable subtree stops the deletion, as for ls-files.
+            nested=$(find "$dir" -name .git -print -quit) || continue
+            [ -z "$nested" ] || continue
             # Keep any tracked file or untracked-but-not-ignored file: an inner .gitignore can
             # re-include files (`!keep`) under a directory that check-ignore reports as ignored.
             # Captured without a pipe so a failing git command stops the deletion.
