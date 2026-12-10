@@ -36,7 +36,7 @@ ask() {
 # files are targeted — memory notes (memory/*.md) are untouched either way.
 CLAUDE_CONV_PURGE_DAYS=7
 
-# Same for Codex rollout transcripts (~/.codex/sessions/**/rollout-*.jsonl).
+# Same for Codex rollout transcripts (~/.codex/{sessions,archived_sessions}/**/rollout-*.jsonl[.zst]).
 CODEX_CONV_PURGE_DAYS=14
 
 # Root scanned for repo-local build caches (Nx, Turbo, Next, node_modules/.cache, Python tool caches)
@@ -815,13 +815,16 @@ if [ "${#old_convs[@]}" -gt 0 ]; then
 fi
 
 # Final alert: Codex session transcripts older than CODEX_CONV_PURGE_DAYS (opt-in, never automatic).
-# Skipped while Codex runs: its thread index (thread_history_*.sqlite) may reference these files.
+# Not gated on Codex running: its app-server daemon runs permanently, and a rollout untouched for
+# that long is not being written. The thread index (thread_history_*.sqlite) keeps a stale entry
+# for a deleted rollout either way; it only makes that session non-resumable.
 old_codex=()
-if [ -d "$HOME/.codex/sessions" ] && ! pgrep -f "$HOME/.codex/packages/" > /dev/null && ! pgrep -x Codex > /dev/null && ! pgrep -x codex > /dev/null; then
+for codex_sessions_dir in "$HOME/.codex/sessions" "$HOME/.codex/archived_sessions"; do
+    [ -d "$codex_sessions_dir" ] || continue
     while IFS= read -r -d '' f; do
         old_codex+=("$f")
-    done < <(find "$HOME/.codex/sessions" -name "rollout-*.jsonl" -mtime "+${CODEX_CONV_PURGE_DAYS}" -print0 2>/dev/null)
-fi
+    done < <(find "$codex_sessions_dir" -type f \( -name "rollout-*.jsonl" -o -name "rollout-*.jsonl.zst" \) -mtime "+${CODEX_CONV_PURGE_DAYS}" -print0 2>/dev/null)
+done
 
 if [ "${#old_codex[@]}" -gt 0 ]; then
     echo -e "${RED}========================================${NC}"
@@ -841,6 +844,8 @@ if [ "${#old_codex[@]}" -gt 0 ]; then
         for f in "${old_codex[@]}"; do
             act rm -f "$f"
         done
+        # Drop the sessions/YYYY/MM/DD directories the purge emptied.
+        [ -d "$HOME/.codex/sessions" ] && act find "$HOME/.codex/sessions" -mindepth 1 -type d -empty -delete 2>/dev/null || true
         TOTAL_FREED_KB=$((TOTAL_FREED_KB + total_kb))
         echo -e "${GREEN}  ✓ Deleted ${#old_codex[@]} Codex session(s)${NC}"
     else
