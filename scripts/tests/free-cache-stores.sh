@@ -154,6 +154,7 @@ grep -q '^uv cache prune$' "$TEST_LOG"
 if grep -q '^uv cache clean$' "$TEST_LOG"; then echo 'uv cache clean still used' >&2; exit 1; fi
 test ! -e "$code/stale-self/venv"
 test ! -e "$code/stale-ignored/.venv"
+test ! -e "$code/stale-closed/venv"
 test -f "$code/stale-unignored/build/out.txt"
 test -f "$code/stale-tracked/dist/keep.txt"
 test ! -e "$code/main-codex/.venv"
