@@ -69,7 +69,7 @@ mkdir -p "$code"
 git_user=(-c user.name=test -c user.email=test@example.invalid)
 make_venv() { mkdir -p "$1"; echo '*' > "$1/.gitignore"; echo 'home = /usr/bin' > "$1/pyvenv.cfg"; }
 age() { find "$1" -name .git -prune -o -type f -exec touch -t 202001010000 {} +; }
-for repo in stale-self stale-ignored stale-unignored stale-tracked main-codex fresh; do git init -q "$code/$repo"; done
+for repo in stale-self stale-ignored stale-unignored stale-tracked stale-inner main-codex fresh; do git init -q "$code/$repo"; done
 
 make_venv "$code/stale-self/venv"
 git -C "$code/stale-self" add -A
@@ -87,6 +87,13 @@ echo 'dist/' > "$code/stale-tracked/.gitignore"
 mkdir -p "$code/stale-tracked/dist"; echo keep > "$code/stale-tracked/dist/keep.txt"
 git -C "$code/stale-tracked" add -A
 git -C "$code/stale-tracked" add -f dist/keep.txt
+
+# Self-ignored venv re-including an untracked file: check-ignore says ignored, but keep.txt is not.
+mkdir -p "$code/stale-inner/venv"
+printf '*\n!keep.txt\n' > "$code/stale-inner/venv/.gitignore"
+echo keep > "$code/stale-inner/venv/keep.txt"
+echo 'home = /usr/bin' > "$code/stale-inner/venv/pyvenv.cfg"
+git -C "$code/stale-inner" "${git_user[@]}" commit -q --allow-empty -m init
 git -C "$code/stale-tracked" "${git_user[@]}" commit -q --allow-empty -m init
 
 make_venv "$code/main-codex/.venv"
@@ -98,7 +105,7 @@ make_venv "$code/main-codex/.codex/worktrees/wt/.venv"
 
 make_venv "$code/fresh/.venv"
 
-for repo in stale-self stale-ignored stale-unignored stale-tracked main-codex; do age "$code/$repo"; done
+for repo in stale-self stale-ignored stale-unignored stale-tracked stale-inner main-codex; do age "$code/$repo"; done
 echo src > "$code/main-codex/.codex/worktrees/wt/src.py"
 echo src > "$code/fresh/src.py"
 
@@ -137,6 +144,7 @@ test -f "$code/stale-tracked/dist/keep.txt"
 test ! -e "$code/main-codex/.venv"
 test -d "$code/main-codex/.codex/worktrees/wt/.venv"
 test -d "$code/fresh/.venv"
+test -f "$code/stale-inner/venv/keep.txt"
 
 cp "$fixture/bin/pip3" "$fixture/bin/pip"
 rm -f "$TEST_LOG"

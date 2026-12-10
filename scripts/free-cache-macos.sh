@@ -277,8 +277,11 @@ if [ -d "$CODE_ROOT" ]; then
             # Trailing slash: venvs ignore themselves through an inner `*` .gitignore, which
             # only matches when the directory is named with a slash.
             git -C "$wt" check-ignore -q "$dir/" 2>/dev/null || continue
-            # Never delete tracked content force-added under an ignored dir.
-            [ -z "$(git -C "$wt" ls-files -- "$dir" | head -n 1)" ] || continue
+            # Keep any tracked file or untracked-but-not-ignored file: an inner .gitignore can
+            # re-include files (`!keep`) under a directory that check-ignore reports as ignored.
+            # Captured without a pipe so a failing git command stops the deletion.
+            kept=$(git -C "$wt" ls-files --cached --others --exclude-standard -- "$dir") || continue
+            [ -z "$kept" ] || continue
             size_kb=$(get_size_bytes "$dir")
             act rm -rf "$dir"
             TOTAL_FREED_KB=$((TOTAL_FREED_KB + size_kb))
