@@ -817,11 +817,14 @@ fi
 # Final alert: Codex session transcripts older than CODEX_CONV_PURGE_DAYS (opt-in, never automatic).
 # Not gated on Codex running: its app-server daemon runs permanently, and a rollout untouched for
 # that long is not being written. The thread index (thread_history_*.sqlite) keeps a stale entry
-# for a deleted rollout either way; it only makes that session non-resumable.
+# for a deleted rollout either way; it only makes that session non-resumable. A rollout a codex
+# process holds open is kept: an unlinked file would swallow that thread's next turns.
 old_codex=()
+open_rollouts=$(lsof -nP -c codex -Fn 2>/dev/null | sed -n 's/^n//p' | grep '/rollout-' || true)
 for codex_sessions_dir in "$HOME/.codex/sessions" "$HOME/.codex/archived_sessions"; do
     [ -d "$codex_sessions_dir" ] || continue
     while IFS= read -r -d '' f; do
+        grep -qxF "$f" <<< "$open_rollouts" && continue
         old_codex+=("$f")
     done < <(find "$codex_sessions_dir" -type f \( -name "rollout-*.jsonl" -o -name "rollout-*.jsonl.zst" \) -mtime "+${CODEX_CONV_PURGE_DAYS}" -print0 2>/dev/null)
 done
