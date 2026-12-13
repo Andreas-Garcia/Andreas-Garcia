@@ -3,25 +3,25 @@
   <rect width="495" height="195" fill="#0d1117" rx="8" />
   <rect x="10" y="10" width="475" height="175" fill="#161b22" rx="6" />
   <text x="247" y="35" text-anchor="middle" font-family="Segoe UI, -apple-system, BlinkMacSystemFont, sans-serif" font-size="18" font-weight="700" fill="#ff6e96">Most Used Languages</text>
-  <rect x="20" y="60" width="234.33800151622992" height="10" fill="#3776ab" rx="2" />
-  <rect x="254.33800151622992" y="60" width="146.23810501611771" height="10" fill="#3178c6" rx="2" />
-  <rect x="400.57610653234764" y="60" width="27.814500635773307" height="10" fill="#89e051" rx="2" />
-  <rect x="428.39060716812094" y="60" width="20.38963992034221" height="10" fill="#ed8b00" rx="2" />
-  <rect x="448.78024708846317" y="60" width="10.541659781600814" height="10" fill="#f7df1e" rx="2" />
-  <rect x="459.32190687006397" y="60" width="5.64134191887657" height="10" fill="#1572b6" rx="2" />
-  <rect x="464.9632487889405" y="60" width="4.253656012698102" height="10" fill="#00add8" rx="2" />
-  <rect x="469.21690480163863" y="60" width="2.729862694980109" height="10" fill="#3776ab" rx="2" />
-  <rect x="471.94676749661875" y="60" width="1.10693229108306" height="10" fill="#89e051" rx="2" />
+  <rect x="20" y="60" width="234.74335118529146" height="10" fill="#3776ab" rx="2" />
+  <rect x="254.74335118529146" y="60" width="145.94228999983153" height="10" fill="#3178c6" rx="2" />
+  <rect x="400.685641185123" y="60" width="27.808532922663943" height="10" fill="#89e051" rx="2" />
+  <rect x="428.494174107787" y="60" width="20.344333760378746" height="10" fill="#ed8b00" rx="2" />
+  <rect x="448.8385078681657" y="60" width="10.518236017070812" height="10" fill="#f7df1e" rx="2" />
+  <rect x="459.35674388523654" y="60" width="5.628806751978885" height="10" fill="#1572b6" rx="2" />
+  <rect x="464.9855506372154" y="60" width="4.244204309750244" height="10" fill="#00add8" rx="2" />
+  <rect x="469.2297549469656" y="60" width="2.7237968891875473" height="10" fill="#3776ab" rx="2" />
+  <rect x="471.95355183615317" y="60" width="1.104472666899187" height="10" fill="#89e051" rx="2" />
   <circle cx="26.0" cy="96" r="5" fill="#3776ab" />
-  <text x="38.0" y="100" font-family="Segoe UI, -apple-system, BlinkMacSystemFont, sans-serif" font-size="12" fill="#c9d1d9">Python 51.50%</text>
+  <text x="38.0" y="100" font-family="Segoe UI, -apple-system, BlinkMacSystemFont, sans-serif" font-size="12" fill="#c9d1d9">Python 51.59%</text>
   <circle cx="177.66666666666666" cy="96" r="5" fill="#3178c6" />
-  <text x="189.66666666666666" y="100" font-family="Segoe UI, -apple-system, BlinkMacSystemFont, sans-serif" font-size="12" fill="#c9d1d9">TypeScript 32.14%</text>
+  <text x="189.66666666666666" y="100" font-family="Segoe UI, -apple-system, BlinkMacSystemFont, sans-serif" font-size="12" fill="#c9d1d9">TypeScript 32.08%</text>
   <circle cx="329.3333333333333" cy="96" r="5" fill="#89e051" />
   <text x="341.3333333333333" y="100" font-family="Segoe UI, -apple-system, BlinkMacSystemFont, sans-serif" font-size="12" fill="#c9d1d9">Shell 6.11%</text>
   <circle cx="26.0" cy="121" r="5" fill="#ed8b00" />
-  <text x="38.0" y="125" font-family="Segoe UI, -apple-system, BlinkMacSystemFont, sans-serif" font-size="12" fill="#c9d1d9">Java 4.48%</text>
+  <text x="38.0" y="125" font-family="Segoe UI, -apple-system, BlinkMacSystemFont, sans-serif" font-size="12" fill="#c9d1d9">Java 4.47%</text>
   <circle cx="177.66666666666666" cy="121" r="5" fill="#f7df1e" />
-  <text x="189.66666666666666" y="125" font-family="Segoe UI, -apple-system, BlinkMacSystemFont, sans-serif" font-size="12" fill="#c9d1d9">JavaScript 2.32%</text>
+  <text x="189.66666666666666" y="125" font-family="Segoe UI, -apple-system, BlinkMacSystemFont, sans-serif" font-size="12" fill="#c9d1d9">JavaScript 2.31%</text>
   <circle cx="329.3333333333333" cy="121" r="5" fill="#1572b6" />
   <text x="341.3333333333333" y="125" font-family="Segoe UI, -apple-system, BlinkMacSystemFont, sans-serif" font-size="12" fill="#c9d1d9">CSS 1.24%</text>
   <circle cx="26.0" cy="146" r="5" fill="#00add8" />
