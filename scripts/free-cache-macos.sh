@@ -495,7 +495,25 @@ fi
 # "docker info" gathers metadata from every installed CLI plugin (e.g. docker-ai /
 # "Ask Gordon") and has no built-in timeout, so a stuck plugin hangs it forever.
 # Bound it with timeout so a broken plugin can't stall the whole script.
-if command -v docker &> /dev/null && timeout 5 docker info &>/dev/null; then
+DOCKER_UNSTICK="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd -P)/docker-unstick-macos.sh"
+# Succeeds when the daemon answers; restarts a wedged Docker Desktop via docker-unstick.
+ensure_docker_responsive() {
+    timeout 10 docker info &>/dev/null && return 0
+    pgrep -qf 'Docker.app' || return 1
+    if [ "$DRY_RUN" = 1 ]; then
+        echo -e "${YELLOW}  Docker is unresponsive [dry-run: not restarting]${NC}"
+        return 1
+    fi
+    echo -e "${YELLOW}  Docker is unresponsive, restarting it (docker-unstick)...${NC}"
+    "$DOCKER_UNSTICK" >/dev/null 2>&1 || true
+    if timeout 10 docker info &>/dev/null; then
+        echo -e "${GREEN}  ✓ Docker restarted${NC}"
+        return 0
+    fi
+    echo -e "${RED}  ✗ Docker restart failed${NC}"
+    return 1
+}
+if command -v docker &> /dev/null && ensure_docker_responsive; then
     # Images and build cache are regenerable (re-pull/re-build), safe to auto-prune.
     # Volumes are NOT included here — they can hold real data (dev databases, etc.)
     # for a project that's just not running right now. See the confirmation prompt below.
@@ -518,6 +536,8 @@ if command -v docker &> /dev/null && timeout 5 docker info &>/dev/null; then
         else
             echo -e "${GREEN}  ✓ Already trimmed${NC}"
         fi
+        # The privileged nsenter container can leave the daemon wedged.
+        ensure_docker_responsive || true
         echo ""
     fi
 
@@ -539,10 +559,28 @@ if command -v docker &> /dev/null && timeout 5 docker info &>/dev/null; then
         echo ""
         ask "Delete all ${#unused_volumes[@]} unused volumes now? [y/N] "
         if [[ "$confirm" =~ ^[Yy]$ ]]; then
+            vol_deleted=0
+            vol_failed=0
             for vname in "${unused_volumes[@]}"; do
-                act docker volume rm "$vname" &>/dev/null || true
+                # Bounded: a wedged daemon (e.g. after the fstrim container) must not hang
+                # the script, and failures must be reported rather than counted as deleted.
+                vol_rc=0
+                vol_err=$(act timeout 30 docker volume rm "$vname" 2>&1 >/dev/null) || vol_rc=$?
+                if [ "$vol_rc" = 124 ] && ensure_docker_responsive; then
+                    vol_rc=0
+                    vol_err=$(act timeout 30 docker volume rm "$vname" 2>&1 >/dev/null) || vol_rc=$?
+                fi
+                if [ "$vol_rc" = 0 ]; then
+                    vol_deleted=$((vol_deleted + 1))
+                else
+                    vol_failed=$((vol_failed + 1))
+                    echo -e "${RED}  ✗ ${vname}: ${vol_err:-timed out (Docker unresponsive? try docker-unstick)}${NC}"
+                fi
             done
-            echo -e "${GREEN}  ✓ Deleted ${#unused_volumes[@]} unused volume(s)${NC}"
+            echo -e "${GREEN}  ✓ Deleted ${vol_deleted} unused volume(s)${NC}"
+            if [ "$vol_failed" -gt 0 ]; then
+                echo -e "${RED}  ✗ Failed: ${vol_failed} volume(s)${NC}"
+            fi
         else
             echo -e "${YELLOW}  Skipped. Run 'docker volume rm <name>' manually if desired.${NC}"
         fi
