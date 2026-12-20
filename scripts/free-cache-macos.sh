@@ -496,7 +496,8 @@ fi
 # "Ask Gordon") and has no built-in timeout, so a stuck plugin hangs it forever.
 # Bound it with timeout so a broken plugin can't stall the whole script.
 DOCKER_UNSTICK="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd -P)/docker-unstick-macos.sh"
-# Succeeds when the daemon answers; restarts a wedged Docker Desktop via docker-unstick.
+# Succeeds when the daemon answers. Otherwise restarts Docker Desktop via docker-unstick,
+# which kills running containers (volumes and images are kept, the prune only drops unused images).
 ensure_docker_responsive() {
     timeout 10 docker info &>/dev/null && return 0
     pgrep -qf 'Docker.app' || return 1
@@ -505,7 +506,7 @@ ensure_docker_responsive() {
         return 1
     fi
     echo -e "${YELLOW}  Docker is unresponsive, restarting it (docker-unstick)...${NC}"
-    "$DOCKER_UNSTICK" >/dev/null 2>&1 || true
+    unstick_out=$("$DOCKER_UNSTICK" 2>&1) || echo -e "${YELLOW}  $(echo "$unstick_out" | tail -1)${NC}"
     if timeout 10 docker info &>/dev/null; then
         echo -e "${GREEN}  ✓ Docker restarted${NC}"
         return 0
@@ -570,14 +571,23 @@ if command -v docker &> /dev/null && ensure_docker_responsive; then
                     vol_rc=0
                     vol_err=$(act timeout 30 docker volume rm "$vname" 2>&1 >/dev/null) || vol_rc=$?
                 fi
+                # The first attempt may have removed it before timing out.
+                case "$vol_err" in *"No such volume"*) vol_rc=0 ;; esac
                 if [ "$vol_rc" = 0 ]; then
                     vol_deleted=$((vol_deleted + 1))
                 else
                     vol_failed=$((vol_failed + 1))
-                    echo -e "${RED}  ✗ ${vname}: ${vol_err:-timed out (Docker unresponsive? try docker-unstick)}${NC}"
+                    if [ "$vol_rc" = 124 ]; then
+                        vol_msg="timed out (Docker unresponsive? try docker-unstick)"
+                    else
+                        vol_msg="${vol_err:-exit status $vol_rc}"
+                    fi
+                    echo -e "${RED}  ✗ ${vname}: ${vol_msg}${NC}"
                 fi
             done
-            echo -e "${GREEN}  ✓ Deleted ${vol_deleted} unused volume(s)${NC}"
+            if [ "$vol_deleted" -gt 0 ]; then
+                echo -e "${GREEN}  ✓ Deleted ${vol_deleted} unused volume(s)${NC}"
+            fi
             if [ "$vol_failed" -gt 0 ]; then
                 echo -e "${RED}  ✗ Failed: ${vol_failed} volume(s)${NC}"
             fi
