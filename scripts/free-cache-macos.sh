@@ -506,7 +506,10 @@ ensure_docker_responsive() {
         return 1
     fi
     echo -e "${YELLOW}  Docker is unresponsive, restarting it (docker-unstick)...${NC}"
-    unstick_out=$("$DOCKER_UNSTICK" 2>&1) || echo -e "${YELLOW}  $(echo "$unstick_out" | tail -1)${NC}"
+    if ! unstick_out=$("$DOCKER_UNSTICK" 2>&1); then
+        unstick_last=$(printf '%s\n' "$unstick_out" | tail -1)
+        echo -e "${YELLOW}  ${unstick_last:-docker-unstick failed without output}${NC}"
+    fi
     if timeout 10 docker info &>/dev/null; then
         echo -e "${GREEN}  ✓ Docker restarted${NC}"
         return 0
@@ -566,13 +569,17 @@ if command -v docker &> /dev/null && ensure_docker_responsive; then
                 # Bounded: a wedged daemon (e.g. after the fstrim container) must not hang
                 # the script, and failures must be reported rather than counted as deleted.
                 vol_rc=0
+                retried=0
                 vol_err=$(act timeout 30 docker volume rm "$vname" 2>&1 >/dev/null) || vol_rc=$?
                 if [ "$vol_rc" = 124 ] && ensure_docker_responsive; then
+                    retried=1
                     vol_rc=0
                     vol_err=$(act timeout 30 docker volume rm "$vname" 2>&1 >/dev/null) || vol_rc=$?
                 fi
-                # The first attempt may have removed it before timing out.
-                case "$vol_err" in *"No such volume"*) vol_rc=0 ;; esac
+                # After a timed-out attempt the volume may already be gone: that is success.
+                if [ "$retried" = 1 ] && [ "$vol_rc" != 0 ] && printf '%s' "$vol_err" | grep -qi 'no such volume'; then
+                    vol_rc=0
+                fi
                 if [ "$vol_rc" = 0 ]; then
                     vol_deleted=$((vol_deleted + 1))
                 else
