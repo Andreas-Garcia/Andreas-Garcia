@@ -214,6 +214,13 @@ ln -s "$tmp/pytest-of-me/pytest-2" "$tmp/pytest-of-me/pytest-current"
 echo '{}' > "$pi_sessions/old.jsonl"; echo '{}' > "$pi_sessions/new.jsonl"; echo note > "$pi_sessions/old.md"
 touch -t 202001010000 "$tmp/pytest-of-me/pytest-1" "$tmp/pip-unpack-old" "$tmp/playwright-download-old" \
     "$tmp/unrelated-old" "$pi_sessions/old.jsonl" "$pi_sessions/old.md"
+# Either side of the 1-day and 14-day limits.
+mkdir -p "$tmp/pytest-of-me/pytest-23h" "$tmp/pytest-of-me/pytest-25h"
+echo '{}' > "$pi_sessions/13d.jsonl"; echo '{}' > "$pi_sessions/16d.jsonl"
+touch -t "$(date -v-23H +%Y%m%d%H%M)" "$tmp/pytest-of-me/pytest-23h"
+touch -t "$(date -v-25H +%Y%m%d%H%M)" "$tmp/pytest-of-me/pytest-25h"
+touch -t "$(date -v-13d +%Y%m%d%H%M)" "$pi_sessions/13d.jsonl"
+touch -t "$(date -v-16d +%Y%m%d%H%M)" "$pi_sessions/16d.jsonl"
 
 TMPDIR="$tmp/" run_cleanup --dry-run
 for kept in "$tmp/pytest-of-me/pytest-1" "$tmp/pip-unpack-old" "$tmp/playwright-download-old" \
@@ -223,16 +230,18 @@ done
 
 TMPDIR="$tmp/" run_cleanup <<< n
 test -f "$pi_sessions/old.jsonl"
-for gone in "$tmp/pytest-of-me/pytest-1" "$tmp/pip-unpack-old" "$tmp/playwright-download-old" \
+for gone in "$tmp/pytest-of-me/pytest-25h" "$tmp/pytest-of-me/pytest-1" "$tmp/pip-unpack-old" "$tmp/playwright-download-old" \
     "$tmp/node-compile-cache/v26" "$HOME/.pc-cache/repo1" "$HOME/.cache/gh/0f"; do
     test ! -e "$gone"
 done
-for kept in "$tmp/pytest-of-me/pytest-2" "$tmp/pytest-of-me/pytest-current" "$tmp/pip-unpack-new" "$tmp/unrelated-old"; do
+for kept in "$tmp/pytest-of-me/pytest-23h" "$tmp/pytest-of-me/pytest-2" "$tmp/pytest-of-me/pytest-current" "$tmp/pip-unpack-new" "$tmp/unrelated-old"; do
     test -e "$kept"
 done
 
 TMPDIR="$tmp/" run_cleanup <<< y
 test ! -e "$pi_sessions/old.jsonl"
+test ! -e "$pi_sessions/16d.jsonl"
+test -f "$pi_sessions/13d.jsonl"
 test -f "$pi_sessions/new.jsonl"
 test -f "$pi_sessions/old.md"
 
