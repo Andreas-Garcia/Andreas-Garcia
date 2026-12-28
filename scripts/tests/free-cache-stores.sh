@@ -199,6 +199,53 @@ run_cleanup
 test ! -e "$HOME/.cache/node/corepack/v1/package"
 if COREPACK_HOME=/ run_cleanup; then echo 'unsafe Corepack root accepted' >&2; exit 1; fi
 
+# Temp dirs, extra caches and Pi sessions, run as their own extract: the prompt needs an answer.
+sed '/^# Prune VS Code-style/,$d' "$repo_root/scripts/free-cache-macos.sh" > "$fixture/cleanup.sh"
+sed -n '/^# Per-run temp dirs/,/^# Stale entries in/p' "$repo_root/scripts/free-cache-macos.sh" >> "$fixture/cleanup.sh"
+sed -n '/^# Leftover pre-commit store/,/^# Homebrew cache/p' "$repo_root/scripts/free-cache-macos.sh" >> "$fixture/cleanup.sh"
+sed -n '/^# Final alert: Pi sessions/,/^# Final summary/p' "$repo_root/scripts/free-cache-macos.sh" >> "$fixture/cleanup.sh"
+
+tmp="$fixture/tmp"
+pi_sessions="$HOME/.pi/agent/sessions/--proj--"
+mkdir -p "$tmp/pytest-of-me/pytest-1" "$tmp/pytest-of-me/pytest-2" "$tmp/pip-unpack-old" "$tmp/pip-unpack-new" \
+    "$tmp/playwright-download-old" "$tmp/unrelated-old" "$tmp/node-compile-cache/v26" \
+    "$HOME/.pc-cache/repo1" "$HOME/.cache/gh/0f" "$pi_sessions"
+ln -s "$tmp/pytest-of-me/pytest-2" "$tmp/pytest-of-me/pytest-current"
+echo '{}' > "$pi_sessions/old.jsonl"; echo '{}' > "$pi_sessions/new.jsonl"; echo note > "$pi_sessions/old.md"
+touch -t 202001010000 "$tmp/pytest-of-me/pytest-1" "$tmp/pip-unpack-old" "$tmp/playwright-download-old" \
+    "$tmp/unrelated-old" "$pi_sessions/old.jsonl" "$pi_sessions/old.md"
+# Either side of the 1-day and 14-day limits. pytest dirs and pip/Playwright dirs go through
+# separate finds. macOS find -mtime truncates to whole days, so +14 starts at 15 full days.
+mkdir -p "$tmp/pytest-of-me/pytest-23h" "$tmp/pytest-of-me/pytest-25h" "$tmp/pip-unpack-23h" "$tmp/pip-unpack-25h"
+echo '{}' > "$pi_sessions/14d.jsonl"; echo '{}' > "$pi_sessions/15d.jsonl"
+touch -t "$(date -v-23H +%Y%m%d%H%M)" "$tmp/pytest-of-me/pytest-23h" "$tmp/pip-unpack-23h"
+touch -t "$(date -v-25H +%Y%m%d%H%M)" "$tmp/pytest-of-me/pytest-25h" "$tmp/pip-unpack-25h"
+touch -t "$(date -v-348H +%Y%m%d%H%M)" "$pi_sessions/14d.jsonl"  # 14.5 days
+touch -t "$(date -v-372H +%Y%m%d%H%M)" "$pi_sessions/15d.jsonl"  # 15.5 days
+
+TMPDIR="$tmp/" run_cleanup --dry-run
+for kept in "$tmp/pytest-of-me/pytest-1" "$tmp/pip-unpack-old" "$tmp/playwright-download-old" \
+    "$tmp/node-compile-cache/v26" "$HOME/.pc-cache/repo1" "$HOME/.cache/gh/0f" "$pi_sessions/old.jsonl"; do
+    test -e "$kept"
+done
+
+TMPDIR="$tmp/" run_cleanup <<< n
+test -f "$pi_sessions/old.jsonl"
+for gone in "$tmp/pip-unpack-25h" "$tmp/pytest-of-me/pytest-25h" "$tmp/pytest-of-me/pytest-1" "$tmp/pip-unpack-old" "$tmp/playwright-download-old" \
+    "$tmp/node-compile-cache/v26" "$HOME/.pc-cache/repo1" "$HOME/.cache/gh/0f"; do
+    test ! -e "$gone"
+done
+for kept in "$tmp/pip-unpack-23h" "$tmp/pytest-of-me/pytest-23h" "$tmp/pytest-of-me/pytest-2" "$tmp/pytest-of-me/pytest-current" "$tmp/pip-unpack-new" "$tmp/unrelated-old"; do
+    test -e "$kept"
+done
+
+TMPDIR="$tmp/" run_cleanup <<< y
+test ! -e "$pi_sessions/old.jsonl"
+test ! -e "$pi_sessions/15d.jsonl"
+test -f "$pi_sessions/14d.jsonl"
+test -f "$pi_sessions/new.jsonl"
+test -f "$pi_sessions/old.md"
+
 # Root is refused before any step runs (sudo leaves root-owned files and aborts at pip).
 mkdir -p "$fixture/root-bin"
 printf '#!/bin/sh\necho 0\n' > "$fixture/root-bin/id"

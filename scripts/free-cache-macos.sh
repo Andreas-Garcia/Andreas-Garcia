@@ -46,6 +46,9 @@ CLAUDE_CONV_PURGE_DAYS=7
 # Same for Codex rollout transcripts (~/.codex/{sessions,archived_sessions}/**/rollout-*.jsonl[.zst]).
 CODEX_CONV_PURGE_DAYS=14
 
+# Same for Pi session transcripts (~/.pi/agent/sessions/<cwd>/*.jsonl).
+PI_CONV_PURGE_DAYS=14
+
 # Root scanned for repo-local build caches (Nx, Turbo, Next, node_modules/.cache, Python tool caches)
 CODE_ROOT="$HOME/git"
 
@@ -376,6 +379,26 @@ for tmp_cache in "${TMPDIR:-/tmp}"/jest_* "${TMPDIR:-/tmp}"/metro-* "${TMPDIR:-/
 done
 echo ""
 
+# Per-run temp dirs, aged one by one after a day: every pytest run renews the mtime of
+# pytest-of-<user>, so the 3-day sweep below never sees that parent as stale.
+# -mmin, because BSD and GNU find round -mtime differently.
+echo -e "${YELLOW}Clearing: pytest, Playwright and pip temp dirs older than 1 day${NC}"
+while IFS= read -r -d '' entry; do
+    size_kb=$(get_size_bytes "$entry")
+    act rm -rf "$entry" 2>/dev/null || continue
+    TOTAL_FREED_KB=$((TOTAL_FREED_KB + size_kb))
+    echo -e "${GREEN}  ✓ Removed $entry ($((size_kb / 1024))MB)${NC}"
+done < <(
+    tmp_root="${TMPDIR:-/tmp}"
+    find "${tmp_root%/}/" -mindepth 1 -maxdepth 1 -type d \
+        \( -name 'playwright-download-*' -o -name 'pip-unpack-*' \) -mmin +1440 -print0 2>/dev/null
+    find "${tmp_root%/}"/pytest-of-* -mindepth 1 -maxdepth 1 -type d -name 'pytest-*' -mmin +1440 -print0 2>/dev/null
+)
+echo ""
+
+# Node's compile cache also renews its own mtime (one subdir per Node version)
+clear_cache "${TMPDIR:-/tmp}/node-compile-cache" "Node compile cache"
+
 # Stale entries in the per-user temp (T) and cache (C) dirs under /private/var/folders
 echo -e "${YELLOW}Clearing: entries untouched for 3+ days in user temp/cache dirs${NC}"
 for user_dir in "$(getconf DARWIN_USER_TEMP_DIR 2>/dev/null)" "$(getconf DARWIN_USER_CACHE_DIR 2>/dev/null)"; do
@@ -471,6 +494,12 @@ if command -v pre-commit &> /dev/null; then
     echo -e "${GREEN}  ✓ Freed: $((size_freed / 1024))MB${NC}"
     echo ""
 fi
+
+# Leftover pre-commit store: pre-commit gc above only handles the default location
+clear_cache "$HOME/.pc-cache" "Secondary pre-commit store"
+
+# GitHub CLI cache (API responses, workflow run logs)
+clear_cache "$HOME/.cache/gh" "GitHub CLI cache"
 
 # Homebrew cache (if exists)
 if command -v brew &> /dev/null; then
@@ -932,6 +961,41 @@ if [ "${#old_codex[@]}" -gt 0 ]; then
         echo -e "${GREEN}  ✓ Deleted ${#old_codex[@]} Codex session(s)${NC}"
     else
         echo -e "${YELLOW}  Skipped. Adjust CODEX_CONV_PURGE_DAYS at the top of the script to change the threshold.${NC}"
+    fi
+    echo ""
+fi
+
+# Final alert: Pi sessions older than PI_CONV_PURGE_DAYS (opt-in, never automatic).
+# Pi does not keep its transcript open, so a session left idle that long can't be detected.
+old_pi=()
+if [ -d "$HOME/.pi/agent/sessions" ]; then
+    while IFS= read -r -d '' f; do
+        old_pi+=("$f")
+    done < <(find "$HOME/.pi/agent/sessions" -type f -name "*.jsonl" -mtime "+${PI_CONV_PURGE_DAYS}" -print0 2>/dev/null)
+fi
+
+if [ "${#old_pi[@]}" -gt 0 ]; then
+    echo -e "${RED}========================================${NC}"
+    echo -e "${RED}⚠️  Pi sessions older than ${PI_CONV_PURGE_DAYS} days${NC}"
+    echo -e "${RED}========================================${NC}"
+    echo -e "${YELLOW}Deleting them removes the ability to resume those sessions.${NC}"
+    echo -e "${YELLOW}Close any Pi session left idle that long first: its history would be lost.${NC}"
+    echo ""
+    total_kb=0
+    for f in "${old_pi[@]}"; do
+        total_kb=$((total_kb + $(get_file_kb "$f")))
+    done
+    echo -e "${YELLOW}Total: $((total_kb / 1024))MB across ${#old_pi[@]} session(s)${NC}"
+    echo ""
+    ask "Delete all of these now? [y/N] "
+    if [[ "$confirm" =~ ^[Yy]$ ]]; then
+        for f in "${old_pi[@]}"; do
+            act rm -f "$f"
+        done
+        TOTAL_FREED_KB=$((TOTAL_FREED_KB + total_kb))
+        echo -e "${GREEN}  ✓ Deleted ${#old_pi[@]} Pi session(s)${NC}"
+    else
+        echo -e "${YELLOW}  Skipped. Adjust PI_CONV_PURGE_DAYS at the top of the script to change the threshold.${NC}"
     fi
     echo ""
 fi
